@@ -91,6 +91,42 @@ Best Config: [-1 -1 -1 -1]
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart TD
+    IN["Ising Inputs (J, h)"] --> VAL["reference.stats.validate_inputs (symmetry, zero diag, |coeff| <= 1e12)"]
+    VAL --> STATS["compute_instance_stats (sigma_c, H_d, f_r)"]
+    STATS --> SCHED["generate_schedule (T0, Gamma0, quench -> (step, T, Gamma) list)"]
+    SCHED --> MSG["msgpack_serializer (schedule_to_msgpack / schedule_from_msgpack)"]
+    SCHED --> REF["reference.annealing.simulated_annealing_ref (pure NumPy + SplitMix64)"]
+    SCHED --> OPT["optimized._sa_kernel (Numba @njit + SciPy CSR + SplitMix64)"]
+    REF --> OUT["AnnealingResult (best_energy, best_config, tts, success_prob, stats, wallclock_ms)"]
+    OPT --> OUT
+```
+
+```mermaid
+sequenceDiagram
+    participant Caller as "Python Caller"
+    participant Stats as "reference.stats"
+    participant Sched as "reference.schedule"
+    participant SA as "reference.annealing / optimized"
+
+    Caller->>Stats: compute_instance_stats(J, h)
+    Stats->>Stats: validate_inputs(J, h)
+    Stats-->>Caller: (sigma_c, H_d, f_r)
+    Caller->>Sched: generate_schedule(stats, n, max_degree, budget_steps)
+    Sched-->>Caller: schedule [(step, T, Gamma)]
+    Caller->>SA: simulated_annealing(J, h, schedule, seed, num_steps, num_runs)
+    SA->>SA: validate_sa_inputs
+    loop run in range(num_runs)
+        SA->>SA: SplitMix64 init + Metropolis sweep along schedule_T
+    end
+    SA-->>Caller: AnnealingResult
+```
+
+---
+
 ## Documentation
 
 - [BENCHMARKS.md](BENCHMARKS.md): Empirical runtime measurements and comparative MaxCut evaluation against reference baselines.
