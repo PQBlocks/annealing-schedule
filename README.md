@@ -1,5 +1,8 @@
 # pqblocks-anneal-schedule
 
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-anneal-schedule.svg)](https://pypi.org/project/pqblocks-anneal-schedule/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/anneal-schedule/)
+
 > Quantum-inspired instance-adaptive simulated annealing with statistics-driven schedule generation for Ising and QUBO optimization problems.
 
 ---
@@ -44,6 +47,8 @@ Using these statistics, the package generates adaptive temperature trajectories 
 ```bash
 pip install pqblocks-anneal-schedule
 ```
+
+Package & documentation: [PyPI (`pqblocks-anneal-schedule`)](https://pypi.org/project/pqblocks-anneal-schedule/) · [PQBlocks Docs](https://pqblocks.github.io/packages/anneal-schedule/)
 
 ---
 
